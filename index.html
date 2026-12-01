@@ -291,6 +291,17 @@
     .z-20{z-index:20}
     .z-30{z-index:30}
     @media (min-width: 640px){.sm\:right-\[calc\(50\%-224px\)\]{right:calc(50%-224px)}}
+    .py-5{padding-top:1.25rem;padding-bottom:1.25rem}
+    .right-2{right:0.5rem}
+    .bg-zinc-900\/50{background-color:rgba(24,24,27,0.5)}
+    .bg-pink-950\/30{background-color:rgba(80,7,36,0.3)}
+    .bg-pink-950\/60{background-color:rgba(80,7,36,0.6)}
+    .hover\:bg-pink-950\/50:hover{background-color:rgba(80,7,36,0.5)}
+    .hover\:bg-pink-950:hover{background-color:#500724}
+    .border-pink-900\/70{border-color:rgba(131,24,67,0.7)}
+    .border-pink-800\/70{border-color:rgba(157,23,77,0.7)}
+    .bg-sky-950\/60{background-color:rgba(8,47,73,0.6)}
+    .border-sky-500\/40{border-color:rgba(14,165,233,0.4)}
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
@@ -355,7 +366,7 @@
       border-top: 1px solid #18181b;
       border-right: 1px solid #121214;
       min-height: 0;
-      padding: 3px 3px 3px;
+      padding: 3px 1.5px 3px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -496,30 +507,49 @@
     }
     .memo-chip {
       width: 100%;
-      margin-top: 3px;
-      padding: 1px 3px;
+      margin-top: 2px;
+      padding: 1px 1px;
       border-radius: 3px;
-      font-size: 10px;
+      font-size: 8.5px;
       line-height: 1.25;
-      font-weight: 600;
+      font-weight: 400;
+      letter-spacing: -0.06em;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
+      text-overflow: clip;
       text-align: center;
       color: #ffffff;
+    }
+    .anniv-chip {
+      width: 100%;
+      margin-top: 2px;
+      padding: 1px 1px;
+      border-radius: 3px;
+      font-size: 8.5px;
+      line-height: 1.25;
+      font-weight: 500;
+      letter-spacing: -0.06em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: clip;
+      text-align: center;
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.42);
     }
     /* Subtle muted color for substitute/cover person notes */
     .sub-chip {
       width: 100%;
-      margin-top: 3px;
-      padding: 1px 3px;
+      margin-top: 2px;
+      padding: 1px 1px;
       border-radius: 3px;
-      font-size: 9px;
+      font-size: 8.5px;
       line-height: 1.2;
-      font-weight: 500;
+      font-weight: 400;
+      letter-spacing: -0.06em;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
+      text-overflow: clip;
       text-align: center;
       background: rgba(148, 163, 184, 0.16);
       color: #94a3b8;
@@ -538,12 +568,13 @@
       overflow: hidden;
       text-overflow: ellipsis;
       text-align: left;
-      width: calc(100% + 6px);
-      margin-left: -3px;
-      margin-right: -3px;
+      letter-spacing: -0.04em;
+      width: calc(100% + 3px);
+      margin-left: -1.5px;
+      margin-right: -1.5px;
     }
-    .event-bar.ev-start { border-top-left-radius: 4px; border-bottom-left-radius: 4px; width: calc(100% + 3px); margin-left: 0; }
-    .event-bar.ev-end { border-top-right-radius: 4px; border-bottom-right-radius: 4px; width: calc(100% + 3px); margin-right: 0; }
+    .event-bar.ev-start { border-top-left-radius: 4px; border-bottom-left-radius: 4px; width: calc(100% + 1.5px); margin-left: 0; }
+    .event-bar.ev-end { border-top-right-radius: 4px; border-bottom-right-radius: 4px; width: calc(100% + 1.5px); margin-right: 0; }
     .event-bar.ev-single { border-radius: 4px; width: 100%; margin-left: 0; margin-right: 0; text-align: center; }
     .sheet-backdrop {
       position: fixed;
@@ -799,7 +830,41 @@
             <span id="log-count-badge" class="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-300">0건</span>
           </div>
         </div>
+        <!-- Memo & Event Search Bar (excludes subNotes) -->
+        <div class="relative flex items-center">
+          <input id="input-log-search" type="text" placeholder="메모 · 일정 검색" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-500" />
+          <button id="btn-clear-log-search" class="hidden absolute right-2 px-1.5 py-0.5 rounded-md bg-zinc-800 text-[11px] font-bold text-zinc-300">✕</button>
+        </div>
+
         <div id="log-list" class="space-y-1.5"></div>
+
+        <!-- Annual Anniversaries / Birthdays (Owner only) -->
+        <div id="anniv-section" class="pt-3 border-t border-zinc-900 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">매년 기념일 · 생일</h3>
+              <p class="text-[11px] text-zinc-400 mt-0.5">한 번 등록하면 매년 달력에 자동 표시</p>
+            </div>
+            <button id="btn-toggle-anniv-form" class="px-2.5 py-1 rounded-full bg-rose-950/60 border border-rose-500/40 text-[11px] font-bold text-rose-300 hover:bg-rose-950">+ 기념일 추가</button>
+          </div>
+          <div id="anniv-form" class="hidden bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1 bg-black border border-zinc-800 rounded-lg p-0.5">
+                <button type="button" data-cal-type="solar" class="anniv-cal-btn px-2.5 py-1 rounded-md text-[11px] font-bold bg-zinc-700 text-white">양력</button>
+                <button type="button" data-cal-type="lunar" class="anniv-cal-btn px-2.5 py-1 rounded-md text-[11px] font-bold text-zinc-400">음력</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="select-anniv-month" aria-label="기념일 월" class="bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white"></select>
+                <select id="select-anniv-day" aria-label="기념일 일" class="bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white"></select>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input id="input-anniv-title" type="text" maxlength="16" placeholder="예: 엄마 생신, 결혼기념일" class="flex-1 min-w-0 bg-black border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500" />
+              <button id="btn-save-anniv" class="px-3.5 py-2 rounded-lg bg-pink-600 text-xs font-bold text-white hover:bg-pink-500 shrink-0">등록</button>
+            </div>
+          </div>
+          <div id="anniv-list" class="space-y-1.5"></div>
+        </div>
       </section>
     </main>
 
@@ -876,6 +941,9 @@
 
       <!-- PANEL 1: 일정 · 메모 탭 (Default when tapping any date) -->
       <div id="panel-day-memo" class="space-y-3 h-[310px] overflow-y-auto pr-0.5">
+        <!-- Annual Anniversaries on this MM-DD (Owner only) -->
+        <div id="day-anniv-cards" class="space-y-1.5"></div>
+
         <!-- Shared Multi-Day / Single-Day Events (visible in both Owner & Viewer modes) -->
         <div id="day-event-cards" class="space-y-1.5"></div>
 
@@ -893,13 +961,13 @@
 
         <!-- Add New Memo / New Event Buttons & Forms (Owner only) -->
         <div id="day-memo-add-section" class="pt-1 space-y-2.5">
-          <div class="flex items-center gap-4">
-            <button id="btn-toggle-new-memo" class="flex items-center gap-1.5 text-xs font-semibold text-zinc-300 hover:text-white py-1">
-              <span class="w-5 h-5 rounded-full bg-zinc-800 inline-flex items-center justify-center text-sm leading-none">+</span>
+          <div id="day-memo-btn-row" class="grid grid-cols-2 gap-2">
+            <button id="btn-toggle-new-memo" class="py-2.5 px-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-200 hover:bg-zinc-800 active:scale-[0.99] transition">
+              <span class="text-sm leading-none">+</span>
               <span>새 메모</span>
             </button>
-            <button id="btn-toggle-new-event" class="flex items-center gap-1.5 text-xs font-semibold text-pink-300 hover:text-pink-200 py-1">
-              <span class="w-5 h-5 rounded-full bg-pink-950 border border-pink-800 inline-flex items-center justify-center text-sm leading-none">+</span>
+            <button id="btn-toggle-new-event" class="py-2.5 px-3 rounded-xl bg-pink-950/60 border border-pink-800/70 flex items-center justify-center gap-1.5 text-xs font-bold text-pink-200 hover:bg-pink-950 active:scale-[0.99] transition">
+              <span class="text-sm leading-none">+</span>
               <span>기간 일정 등록</span>
             </button>
           </div>
@@ -1159,6 +1227,7 @@
       vacations: {},
       subNotes: {},
       events: [],
+      anniversaries: [], // [{ id, month, day, title }]
       dayMemos: {},
       alarms: {
         D: '06:45',
@@ -1181,6 +1250,7 @@
           vacations: { ...(parsed.vacations || {}) },
           subNotes: { ...(parsed.subNotes || {}) },
           events: Array.isArray(parsed.events) ? parsed.events : [],
+          anniversaries: Array.isArray(parsed.anniversaries) ? parsed.anniversaries : [],
           dayMemos: { ...(parsed.dayMemos || {}) }
         };
       }
@@ -1244,6 +1314,7 @@
           if (data.vacations) state.vacations = data.vacations;
           if (data.subNotes) state.subNotes = data.subNotes;
           if (Array.isArray(data.events)) state.events = data.events;
+          if (Array.isArray(data.anniversaries)) state.anniversaries = data.anniversaries;
           if (data.dayMemos) state.dayMemos = data.dayMemos;
           if (data.alarms) state.alarms = { ...state.alarms, ...data.alarms };
           saveState(true);
@@ -1277,6 +1348,7 @@
         vacations: state.vacations,
         subNotes: state.subNotes,
         events: state.events,
+        anniversaries: state.anniversaries,
         dayMemos: state.dayMemos,
         alarms: state.alarms
       });
@@ -1343,7 +1415,45 @@
     let selectedEventAmPm = 'none';
     let editingMemoIdx = null;
     let editingEventId = null;
+    let selectedAnnivIsLunar = false;
+    let logSearchQuery = '';
     let modalDayTab = 'memo'; // 'memo' | 'shift'
+
+    // Offline native Lunar calendar converter (zero external CDN)
+    const _lunarCache = new Map();
+    let _lunarFmt = null;
+    try {
+      _lunarFmt = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric', timeZone: 'Asia/Seoul' });
+    } catch (e) {}
+    function getLunarDate(dateStr) {
+      if (!_lunarFmt) return null;
+      if (_lunarCache.has(dateStr)) return _lunarCache.get(dateStr);
+      try {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const parts = _lunarFmt.formatToParts(new Date(Date.UTC(y, m - 1, d, 3, 0, 0)));
+        let lMonth = 0, lDay = 0, isLeap = false;
+        for (const p of parts) {
+          if (p.type === 'month') {
+            isLeap = /bis|윤/i.test(p.value);
+            lMonth = parseInt(p.value, 10);
+          } else if (p.type === 'day') {
+            lDay = parseInt(p.value, 10);
+          }
+        }
+        const res = (lMonth && lDay) ? { month: lMonth, day: lDay, isLeap } : null;
+        _lunarCache.set(dateStr, res);
+        return res;
+      } catch (e) {
+        return null;
+      }
+    }
+    function matchesAnniversary(a, dateStr, solarM, solarD) {
+      if (a.isLunar) {
+        const ld = getLunarDate(dateStr);
+        return Boolean(ld && !ld.isLeap && ld.month === Number(a.month) && ld.day === Number(a.day));
+      }
+      return Number(a.month) === solarM && Number(a.day) === solarD;
+    }
 
     function applyTimeStrToWheels(timeStr, ampmSetter, hId, mId) {
       const m = String(timeStr || '').match(/(오전|오후)\s*(\d{1,2}):(\d{2})/);
@@ -1596,6 +1706,8 @@
         const firstMemo = memoList[0];
         const extraMemoCount = memoList.length > 1 ? memoList.length - 1 : 0;
         const subNote = isViewerMode ? '' : (state.subNotes[dateStr] || '');
+        const dayAnnivs = isViewerMode ? [] : (state.anniversaries || []).filter(a => matchesAnniversary(a, dateStr, m, d));
+        const firstAnniv = dayAnnivs[0];
         const dayEvents = (state.events || []).filter(ev => ev.startDate <= dateStr && dateStr <= ev.endDate);
         const eventBarsHtml = dayEvents.slice(0, 2).map(ev => {
           const isStart = (ev.startDate === dateStr);
@@ -1641,6 +1753,7 @@
               ${viol.hasViolation ? '<span class="warn-badge">!</span>' : ''}
             </div>
           </div>
+          ${firstAnniv ? `<div class="anniv-chip">${escapeHtml(firstAnniv.title)}</div>` : ''}
           ${eventBarsHtml}
           ${subNote ? `<div class="sub-chip">${escapeHtml(subNote)}</div>` : ''}
           ${firstMemo ? `<div class="memo-chip" style="background:${firstMemo.color || '#d97706'}">${firstMemo.reminded ? '🔔' : ''}${escapeHtml(firstMemo.text)}${extraMemoCount ? ' +' + extraMemoCount : ''}</div>` : ''}
@@ -1685,6 +1798,25 @@
       const tShift = document.getElementById('tab-day-shift');
       tMemo.className = `pb-2 text-sm font-bold border-b-2 transition ${isMemo ? 'text-white border-white' : 'text-zinc-500 border-transparent hover:text-zinc-300'}`;
       tShift.className = `pb-2 text-sm font-bold border-b-2 transition ${!isMemo ? 'text-white border-white' : 'text-zinc-500 border-transparent hover:text-zinc-300'}${isViewerMode ? ' hidden' : ''}`;
+    }
+
+    function renderDayAnnivCards(dateStr) {
+      const wrap = document.getElementById('day-anniv-cards');
+      wrap.innerHTML = '';
+      if (isViewerMode) return;
+      const [, mo, da] = dateStr.split('-').map(Number);
+      const list = (state.anniversaries || []).filter(a => matchesAnniversary(a, dateStr, mo, da));
+      list.forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 bg-rose-950/60 border border-rose-500/40';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[10px] text-rose-300 font-semibold">매년 기념일 · ${a.isLunar ? '음력 ' : ''}${a.month}월 ${a.day}일</div>
+            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(a.title)}</div>
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
     }
 
     function renderDayEventCards(dateStr) {
@@ -1767,11 +1899,38 @@
       wrap.innerHTML = '';
       if (isViewerMode) return;
       const list = getDayMemoList(dateStr);
+      const [, mo, da] = dateStr.split('-').map(Number);
+      const hasAnnivs = (state.anniversaries || []).some(a => matchesAnniversary(a, dateStr, mo, da));
       const hasEvents = (state.events || []).some(ev => ev.startDate <= dateStr && dateStr <= ev.endDate);
-      if (list.length === 0 && !hasEvents) {
-        wrap.innerHTML = `<div class="rounded-xl border border-dashed border-zinc-800 py-7 text-center text-xs text-zinc-500">등록된 일정이나 메모가 없습니다</div>`;
+      const btnRow = document.getElementById('day-memo-btn-row');
+      if (list.length === 0 && !hasEvents && !hasAnnivs) {
+        if (btnRow) btnRow.classList.add('hidden');
+        const emptyBox = document.createElement('div');
+        emptyBox.className = 'space-y-2.5 pt-2';
+        emptyBox.innerHTML = `
+          <button type="button" data-empty-act="memo" class="w-full py-7 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/50 hover:bg-zinc-900 active:scale-[0.99] transition flex flex-col items-center justify-center gap-1">
+            <span class="text-sm font-bold text-zinc-200">+ 새 메모 작성</span>
+            <span class="text-[11px] text-zinc-500">여기를 탭해 바로 메모를 추가하세요</span>
+          </button>
+          <button type="button" data-empty-act="event" class="w-full py-5 rounded-2xl border border-dashed border-pink-900/70 bg-pink-950/30 hover:bg-pink-950/50 active:scale-[0.99] transition flex flex-col items-center justify-center gap-1">
+            <span class="text-xs font-bold text-pink-300">+ 기간 일정 등록</span>
+            <span class="text-[11px] text-zinc-500">여행·휴가 등 공유 일정 추가</span>
+          </button>
+        `;
+        emptyBox.querySelector('[data-empty-act="memo"]').addEventListener('click', () => {
+          emptyBox.classList.add('hidden');
+          if (btnRow) btnRow.classList.remove('hidden');
+          document.getElementById('btn-toggle-new-memo').click();
+        });
+        emptyBox.querySelector('[data-empty-act="event"]').addEventListener('click', () => {
+          emptyBox.classList.add('hidden');
+          if (btnRow) btnRow.classList.remove('hidden');
+          document.getElementById('btn-toggle-new-event').click();
+        });
+        wrap.appendChild(emptyBox);
         return;
       }
+      if (btnRow) btnRow.classList.remove('hidden');
 
       list.forEach((m, idx) => {
         const card = document.createElement('div');
@@ -1886,7 +2045,8 @@
         subCard.classList.add('hidden');
       }
 
-      // Event & Memo cards
+      // Anniversary, Event & Memo cards
+      renderDayAnnivCards(dateStr);
       renderDayEventCards(dateStr);
       renderDayMemoCards(dateStr);
       document.getElementById('day-memo-add-section').classList.toggle('hidden', isViewerMode);
@@ -2310,6 +2470,8 @@
         ? new Set([...Object.keys(state.overrides), ...eventStarts])
         : new Set([...Object.keys(state.overrides), ...Object.keys(state.vacations), ...Object.keys(state.subNotes), ...Object.keys(state.dayMemos), ...eventStarts]);
 
+      const q = logSearchQuery.trim().toLowerCase();
+      const isSearching = q.length > 0;
       const rows = [];
       Array.from(rawDates).forEach(dateStr => {
         const ov = state.overrides[dateStr];
@@ -2317,7 +2479,16 @@
         const subNote = isViewerMode ? '' : (state.subNotes[dateStr] || '');
         const memoList = isViewerMode ? [] : getDayMemoList(dateStr);
         const dayEvs = (state.events || []).filter(ev => ev.startDate === dateStr);
-        // Skip AN_C second-day link if it has no own memo/event/subNote
+
+        if (isSearching) {
+          // Search ONLY memos and events (explicitly excludes subNotes)
+          const matchedMemos = memoList.filter(m => String(m.text || '').toLowerCase().includes(q));
+          const matchedEvs = dayEvs.filter(e => String(e.title || '').toLowerCase().includes(q));
+          if (matchedMemos.length === 0 && matchedEvs.length === 0) return;
+          rows.push({ dateStr, ov, vac: '', subNote: '', memoList: matchedMemos, dayEvs: matchedEvs, isUpcoming: dateStr >= TODAY_STR });
+          return;
+        }
+
         if (ov === 'AN_C' && !vac && !subNote && memoList.length === 0 && dayEvs.length === 0) return;
         if (!ov && !vac && !subNote && memoList.length === 0 && dayEvs.length === 0) return;
 
@@ -2328,8 +2499,7 @@
         rows.push({ dateStr, ov, vac, subNote, memoList, dayEvs, isUpcoming });
       });
 
-      // Upcoming: earliest/closest first (ascending); Past included: newest first or ascending from today
-      rows.sort((a, b) => showPastLogs ? b.dateStr.localeCompare(a.dateStr) : a.dateStr.localeCompare(b.dateStr));
+      rows.sort((a, b) => (showPastLogs || isSearching) ? b.dateStr.localeCompare(a.dateStr) : a.dateStr.localeCompare(b.dateStr));
 
       const pastBtn = document.getElementById('btn-toggle-past-logs');
       if (pastBtn) {
@@ -2339,13 +2509,14 @@
           : 'px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[11px] font-semibold text-zinc-400 hover:text-white';
       }
       const subEl = document.getElementById('log-subtitle');
-      if (subEl) subEl.textContent = showPastLogs ? '지난 기록 포함 전체 보기' : '오늘 이후 가까운 순서대로 표시';
+      if (subEl) subEl.textContent = isSearching ? `'${logSearchQuery.trim()}' 메모·일정 검색 결과` : (showPastLogs ? '지난 기록 포함 전체 보기' : '오늘 이후 가까운 순서대로 표시');
       document.getElementById('log-count-badge').textContent = `${rows.length}건`;
 
       const list = document.getElementById('log-list');
       list.innerHTML = '';
       if (rows.length === 0) {
-        list.innerHTML = '<div class="text-center py-12 text-xs text-zinc-500">다가오는 일정이나 수정된 근무가 없습니다.</div>';
+        list.innerHTML = '<div class="text-center py-8 text-xs text-zinc-500">다가오는 일정이나 수정된 근무가 없습니다.</div>';
+        renderAnnivList();
         return;
       }
 
@@ -2394,7 +2565,89 @@
         });
         list.appendChild(item);
       });
+      renderAnnivList();
     }
+
+    function getNextAnnivDateStr(a) {
+      if (a.isLunar) {
+        for (let i = 0; i <= 390; i++) {
+          const cand = addDays(TODAY_STR, i);
+          const ld = getLunarDate(cand);
+          if (ld && !ld.isLeap && ld.month === Number(a.month) && ld.day === Number(a.day)) return cand;
+        }
+      }
+      const [ty] = TODAY_STR.split('-').map(Number);
+      let cand = `${ty}-${pad2(a.month)}-${pad2(a.day)}`;
+      if (cand < TODAY_STR) cand = `${ty + 1}-${pad2(a.month)}-${pad2(a.day)}`;
+      return cand;
+    }
+
+    function renderAnnivList() {
+      const sec = document.getElementById('anniv-section');
+      if (sec) sec.classList.toggle('hidden', isViewerMode);
+      if (isViewerMode) return;
+      const wrap = document.getElementById('anniv-list');
+      wrap.innerHTML = '';
+      const items = (state.anniversaries || []).map(a => {
+        const nextDate = getNextAnnivDateStr(a);
+        return { ...a, nextDate, dDiff: diffDays(nextDate, TODAY_STR) };
+      }).sort((a, b) => a.dDiff - b.dDiff);
+
+      if (items.length === 0) {
+        wrap.innerHTML = '<div class="text-center py-4 text-[11px] text-zinc-500 border border-dashed border-zinc-800 rounded-xl">등록된 기념일이 없습니다</div>';
+        return;
+      }
+      items.forEach(a => {
+        const dLabel = a.dDiff === 0 ? '오늘' : `D-${a.dDiff}`;
+        const row = document.createElement('div');
+        row.className = 'bg-zinc-950 border border-zinc-800/90 rounded-xl px-3 py-2 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" data-anniv-go="${a.nextDate}">
+            <span class="px-2 py-0.5 rounded-full ${a.isLunar ? 'bg-sky-950/60 border border-sky-500/40 text-sky-300' : 'bg-rose-950/60 border border-rose-500/40 text-rose-300'} text-[10px] font-bold shrink-0">${a.isLunar ? '음 ' : ''}${a.month}/${a.day}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(a.title)}</div>
+              ${a.isLunar ? `<div class="text-[10px] text-zinc-500">양력 ${a.nextDate.slice(5).replace('-', '/')}</div>` : ''}
+            </div>
+            <span class="text-[10px] font-semibold text-zinc-400 shrink-0">${dLabel}</span>
+          </div>
+          <button data-anniv-del="${a.id}" class="text-[11px] text-zinc-500 hover:text-rose-400 shrink-0">삭제</button>
+        `;
+        row.querySelector('[data-anniv-go]').addEventListener('click', () => {
+          const [ny, nm] = a.nextDate.split('-').map(Number);
+          state.year = ny;
+          state.month = nm;
+          switchTab('calendar');
+          openDayModal(a.nextDate);
+        });
+        row.querySelector('[data-anniv-del]').addEventListener('click', () => {
+          state.anniversaries = (state.anniversaries || []).filter(x => x.id !== a.id);
+          saveState();
+          renderCalendar();
+          renderAnnivList();
+          showToast('기념일이 삭제되었습니다');
+        });
+        wrap.appendChild(row);
+      });
+    }
+
+    // Populate anniversary month (1..12) & day (1..31) selects
+    (function initAnnivSelects() {
+      const mSel = document.getElementById('select-anniv-month');
+      const dSel = document.getElementById('select-anniv-day');
+      if (!mSel || !dSel) return;
+      for (let m = 1; m <= 12; m++) {
+        const opt = document.createElement('option');
+        opt.value = String(m);
+        opt.textContent = `${m}월`;
+        mSel.appendChild(opt);
+      }
+      for (let d = 1; d <= 31; d++) {
+        const opt = document.createElement('option');
+        opt.value = String(d);
+        opt.textContent = `${d}일`;
+        dSel.appendChild(opt);
+      }
+    })();
 
     function openStatsModal() {
       const daysInMonth = new Date(state.year, state.month, 0).getDate();
@@ -2545,6 +2798,47 @@
     document.getElementById('btn-toggle-past-logs').addEventListener('click', () => {
       showPastLogs = !showPastLogs;
       renderLogView();
+    });
+    document.getElementById('btn-toggle-anniv-form').addEventListener('click', () => {
+      const f = document.getElementById('anniv-form');
+      f.classList.toggle('hidden');
+      if (!f.classList.contains('hidden')) document.getElementById('input-anniv-title').focus();
+    });
+    document.querySelectorAll('.anniv-cal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedAnnivIsLunar = (btn.dataset.calType === 'lunar');
+        document.querySelectorAll('.anniv-cal-btn').forEach(b => {
+          const act = (b.dataset.calType === (selectedAnnivIsLunar ? 'lunar' : 'solar'));
+          b.className = `anniv-cal-btn px-2.5 py-1 rounded-md text-[11px] font-bold transition ${act ? 'bg-zinc-700 text-white' : 'text-zinc-400'}`;
+        });
+      });
+    });
+    const searchInp = document.getElementById('input-log-search');
+    const clearSearchBtn = document.getElementById('btn-clear-log-search');
+    searchInp.addEventListener('input', (e) => {
+      logSearchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !logSearchQuery);
+      renderLogView();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      logSearchQuery = '';
+      searchInp.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderLogView();
+    });
+    document.getElementById('btn-save-anniv').addEventListener('click', () => {
+      const month = Number(document.getElementById('select-anniv-month').value);
+      const day = Number(document.getElementById('select-anniv-day').value);
+      const title = document.getElementById('input-anniv-title').value.trim();
+      if (!title) return showToast('기념일 이름을 입력해 주세요');
+      state.anniversaries = state.anniversaries || [];
+      state.anniversaries.push({ id: 'an_' + Date.now(), month, day, title, isLunar: selectedAnnivIsLunar });
+      saveState();
+      renderCalendar();
+      document.getElementById('input-anniv-title').value = '';
+      document.getElementById('anniv-form').classList.add('hidden');
+      renderAnnivList();
+      showToast(`${selectedAnnivIsLunar ? '음력 ' : ''}${month}월 ${day}일 기념일이 등록되었습니다`);
     });
     document.getElementById('btn-fab-sync').addEventListener('click', () => pushToGoogleSheets(true));
 
@@ -2877,7 +3171,7 @@
     });
     document.getElementById('team-compare-date').addEventListener('change', renderTeamsView);
     document.getElementById('btn-export-json').addEventListener('click', () => {
-      copyText(JSON.stringify({ overrides: state.overrides, vacations: state.vacations, subNotes: state.subNotes, events: state.events, dayMemos: state.dayMemos, alarms: state.alarms }, null, 2), '백업 JSON이 복사되었습니다');
+      copyText(JSON.stringify({ overrides: state.overrides, vacations: state.vacations, subNotes: state.subNotes, events: state.events, anniversaries: state.anniversaries, dayMemos: state.dayMemos, alarms: state.alarms }, null, 2), '백업 JSON이 복사되었습니다');
     });
     document.getElementById('btn-reset-overrides').addEventListener('click', () => {
       state.overrides = {};
