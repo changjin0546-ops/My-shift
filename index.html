@@ -302,6 +302,7 @@
     .border-pink-800\/70{border-color:rgba(157,23,77,0.7)}
     .bg-sky-950\/60{background-color:rgba(8,47,73,0.6)}
     .border-sky-500\/40{border-color:rgba(14,165,233,0.4)}
+    .bg-sky-600{background-color:#0284c7}
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
@@ -649,7 +650,10 @@
         <span class="text-xs">🔒</span>
         <span class="text-xs font-semibold text-zinc-200 truncate">읽기 전용 공유 모드 (3부 근무표)</span>
       </div>
-      <button id="btn-exit-viewer" class="px-2.5 py-1 rounded-full bg-zinc-700 text-[11px] font-bold text-white shrink-0 hover:bg-zinc-600">편집 모드</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-viewer-refresh" class="px-2.5 py-1 rounded-full bg-sky-600 text-[11px] font-bold text-white hover:bg-sky-500">새로고침</button>
+        <button id="btn-exit-viewer" class="px-2.5 py-1 rounded-full bg-zinc-700 text-[11px] font-bold text-white hover:bg-zinc-600">편집 모드</button>
+      </div>
     </div>
 
     <!-- Top Header -->
@@ -1204,10 +1208,10 @@
     // =========================================================================
     // 2. Persistent State & Viewer Mode Detection
     // =========================================================================
-    const STORAGE_KEY = 'shift_cal_v2_state';
-    const TODAY_STR = getLocalDateStr(new Date());
     const urlParams = new URLSearchParams(window.location.search);
     const isUrlLockedViewer = (urlParams.get('mode') === 'viewer');
+    const STORAGE_KEY = isUrlLockedViewer ? 'shift_cal_v2_viewer' : 'shift_cal_v2_state';
+    const TODAY_STR = getLocalDateStr(new Date());
     let isViewerMode = isUrlLockedViewer;
 
     let state = {
@@ -1289,8 +1293,11 @@
       }
     }
 
-    async function pullFromGoogleSheets() {
-      if (!state.gasUrl || !state.gasUrl.startsWith('https://')) return;
+    async function pullFromGoogleSheets(isManual = false) {
+      if (!state.gasUrl || !state.gasUrl.startsWith('https://')) {
+        if (isManual) showToast('연결된 시트 주소가 없습니다');
+        return;
+      }
       // Protect offline local edits from being overwritten on reload
       if (state.unsynced && !isViewerMode) {
         updateBackupDot();
@@ -1298,11 +1305,12 @@
       }
       const badge = document.getElementById('sync-status-badge');
       if (badge) badge.textContent = '동기화 중...';
+      if (isManual) showToast('최신 근무표를 불러오는 중...');
       try {
         const authParam = isViewerMode
           ? (state.viewerKey ? '&v=' + encodeURIComponent(state.viewerKey) : '')
           : (state.ownerKey ? '&key=' + encodeURIComponent(state.ownerKey) : '');
-        const res = await fetch(state.gasUrl + '?action=get' + authParam, { redirect: 'follow' });
+        const res = await fetch(`${state.gasUrl}?action=get${authParam}&t=${Date.now()}`, { redirect: 'follow', cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (data && data.error === 'unauthorized') {
@@ -1320,14 +1328,17 @@
           saveState(true);
           renderCalendar();
           if (badge) badge.textContent = '구글 시트 연결됨';
+          if (isManual) showToast('최신 근무표가 반영되었습니다');
         }
       } catch (e) {
         if (badge) badge.textContent = '오프라인 (로컬 모드)';
+        if (isManual) showToast('불러오기 실패: 인터넷 연결을 확인해 주세요');
       }
     }
 
     let isBackingUp = false;
     async function pushToGoogleSheets(isManual = false) {
+      if (isViewerMode || isUrlLockedViewer) return;
       if (isBackingUp) return;
       if (!state.gasUrl || !state.gasUrl.startsWith('https://')) {
         if (isManual) showToast('패턴 탭에서 구글 시트 URL을 먼저 입력해 주세요');
@@ -1664,7 +1675,9 @@
       document.getElementById('viewer-banner').classList.toggle('hidden', !isViewerMode);
       document.getElementById('btn-exit-viewer').classList.toggle('hidden', isUrlLockedViewer);
       document.getElementById('btn-open-share').classList.toggle('hidden', isUrlLockedViewer);
-      document.getElementById('btn-fab-sync').classList.toggle('hidden', isViewerMode);
+      const fabEl = document.getElementById('btn-fab-sync');
+      fabEl.classList.toggle('hidden', isViewerMode);
+      fabEl.style.display = isViewerMode ? 'none' : '';
 
       const nav = document.getElementById('bottom-nav');
       nav.querySelectorAll('.owner-only').forEach(el => el.classList.toggle('hidden', isViewerMode));
@@ -2866,6 +2879,7 @@
       applyViewerModeUI();
       showToast('읽기 전용 공유 화면으로 전환되었습니다');
     });
+    document.getElementById('btn-viewer-refresh').addEventListener('click', () => pullFromGoogleSheets(true));
     document.getElementById('btn-exit-viewer').addEventListener('click', () => {
       if (isUrlLockedViewer) return;
       isViewerMode = false;
