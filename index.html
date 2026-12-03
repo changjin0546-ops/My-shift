@@ -1275,7 +1275,6 @@
       state.ownerKey = ''; // viewer mode never holds owner key
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (gId || vKey) window.history.replaceState({}, '', window.location.pathname + '?mode=viewer');
       } catch (e) {}
     }
 
@@ -2891,7 +2890,8 @@
       showToast('내 편집 모드로 돌아왔습니다');
     });
     document.getElementById('btn-copy-viewer-url').addEventListener('click', () => {
-      copyText(document.getElementById('share-url-preview').textContent, '읽기 전용 공유 링크 형식이 복사되었습니다');
+      if (!state.gasUrl) return showToast('먼저 패턴 탭에서 구글 시트 URL을 연결해 주세요');
+      copyText(buildSecureShareUrl(), '읽기 전용 공유 링크가 복사되었습니다');
     });
 
     // Month jump
