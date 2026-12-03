@@ -1211,7 +1211,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const isUrlLockedViewer = (urlParams.get('mode') === 'viewer');
     const STORAGE_KEY = isUrlLockedViewer ? 'shift_cal_v2_viewer' : 'shift_cal_v2_state';
-    const TODAY_STR = getLocalDateStr(new Date());
+    let TODAY_STR = getLocalDateStr(new Date());
     let isViewerMode = isUrlLockedViewer;
 
     let state = {
@@ -1246,9 +1246,13 @@
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
+        const _now = new Date();
         state = {
           ...state,
           ...parsed,
+          year: _now.getFullYear(),
+          month: _now.getMonth() + 1,
+          activeTab: 'calendar',
           alarms: { ...state.alarms, ...(parsed.alarms || {}) },
           overrides: { ...(parsed.overrides || {}) },
           vacations: { ...(parsed.vacations || {}) },
@@ -3247,6 +3251,20 @@
     applyViewerModeUI();
     updateBackupDot();
     if (state.gasUrl && navigator.onLine !== false) pullFromGoogleSheets();
+
+    // Auto-sync to today if app resumes from background on a new calendar day
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        const now = new Date();
+        const freshToday = getLocalDateStr(now);
+        if (freshToday !== TODAY_STR) {
+          TODAY_STR = freshToday;
+          state.year = now.getFullYear();
+          state.month = now.getMonth() + 1;
+          switchTab('calendar');
+        }
+      }
+    });
 
     // Register Service Worker for true offline (Airplane Mode) PWA support
     if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !window.location.hostname.includes('usercontent')) {
